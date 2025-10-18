@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hair Product Details | Sivasutra Creations</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+  body{background:linear-gradient(135deg,#fff0f6,#ffe6f2);padding:20px;color:#333;}
+  .back-btn{display:inline-flex;align-items:center;margin-bottom:20px;color:#d63384;text-decoration:none;font-weight:500;transition:all .3s;}
+  .back-btn:hover{transform:translateX(-5px);}
+  .back-btn svg{margin-right:8px;}
+  .product-container{display:flex;flex-wrap:wrap;gap:40px;max-width:1200px;margin:0 auto;background:#fff;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);overflow:hidden;padding:30px;}
+  .product-image, .product-details{flex:1;min-width:300px;}
+  .product-image img{width:100%;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);object-fit:contain;}
+  .product-title{color:rgb(5, 113, 156);font-size:24px;margin-bottom:10px;}
+  .product-price{font-size:28px;font-weight:700;color:#d63384;margin:10px 0;font-family:merriweather,georgia;}
+  .customization{font-size:15px;color:#444;margin-bottom:20px;background:#fff8fb;padding:10px 15px;border-left:4px solid #d63384;border-radius:5px;}
+  .section-title{font-size:20px;font-weight:600;margin-bottom:10px;color:#333;font-family: cursive;}
+  .size-options{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:25px;}
+  .size-option{padding:8px 15px;border:1px solid #ddd;border-radius:5px;cursor:pointer;transition:all .3s;}
+  .size-option:hover,.size-option.selected{background-color:#d63384;color:white;border-color:#d63384;}
+  .add-to-cart{background:#d63384;color:white;border:none;padding:12px 30px;font-size:16px;font-weight:600;border-radius:5px;cursor:pointer;width:100%;margin-bottom:20px;transition:all .3s;font-family: Garamond, serif}
+  .add-to-cart:hover{background:#c22574;transform:translateY(-2px);}
+  .shipping-info{background-color:#f9f9f9;padding:15px;border-radius:8px;font-size:14px;color:#777;margin-bottom:20px;}
+  .extras{margin-top:15px;text-align:center;background:#fff8fb;border-radius:10px;padding:10px 15px;box-shadow:0 3px 10px rgba(0,0,0,0.05);}
+  .extra-item{font-size:15px;color:#444;font-weight:500;line-height:1.6;}
+  .extra-item span{color:#d63384;font-weight:600;}
+  .cart-icon {position: fixed; bottom: 30px; right: 30px; background: #fff; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); cursor: pointer; z-index: 1000; transition: transform 0.3s ease;}
+  .cart-icon:hover{transform: scale(1.1);}
+  .cart-icon svg{width: 28px; height: 28px; fill: #d63384;}
+  #cart-count{position: absolute; top: -5px; right: -5px; background: #d63384; color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;}
+  .cart-modal {display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center;}
+  .cart-content {background: white; width: 90%; max-width: 800px; max-height: 80vh; border-radius: 10px; padding: 20px; overflow-y: auto; position: relative;}
+  .close-cart {position: absolute; top:15px; right:15px; font-size: 24px; cursor: pointer; color: #d63384;}
+  .cart-items {margin: 20px 0;}
+  .cart-item {display:flex; align-items:center; padding:15px 0; border-bottom:1px solid #eee;}
+  .cart-item img {width:80px; height:80px; object-fit:cover; border-radius:5px; margin-right:15px;}
+  .cart-item-details {flex:1;}
+  .cart-item-title {font-weight:600; margin-bottom:5px;}
+  .cart-item-price {color:#d63384; font-weight:600;}
+  .cart-item-remove {background:none; border:none; color:#ff4d4d; cursor:pointer; font-size:14px;}
+  .cart-total {display:flex; justify-content:space-between; font-size:18px; font-weight:600; margin:20px 0; padding-top:15px; border-top:2px solid #eee;}
+  .cart-actions {display:flex; gap:15px;}
+  .continue-shopping, .buy-now {flex:1; padding:12px; border:none; border-radius:5px; cursor:pointer; font-size:16px; font-weight:600; transition:0.3s;}
+  .continue-shopping{background:#f0f0f0;color:#333;}
+  .buy-now{background:#d63384;color:white;}
+  .continue-shopping:hover{background:#e0e0e0;}
+  .buy-now:hover{background:#b0296f;}
+  .empty-cart{text-align:center;padding:40px 0;color:#777;}
+</style>
+</head>
+<body>
+
+<a href="hair.html" class="back-btn">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M10 4L6 8L10 12" stroke="#d63384" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Back to Hair Accessories
+</a>
+
+<div class="product-container" id="product-container"></div>
+
+<!-- CART ICON -->
+<div class="cart-icon" id="cart-icon">
+  <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+  <span id="cart-count">0</span>
+</div>
+
+<!-- CART MODAL -->
+<div class="cart-modal" id="cart-modal">
+  <div class="cart-content">
+    <span class="close-cart" id="close-cart">&times;</span>
+    <h2>Your Shopping Cart</h2>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-total"><span>Total:</span><span id="cart-total-price">₹0</span></div>
+    <div class="cart-actions">
+      <button class="continue-shopping" id="continue-shopping">Continue Shopping</button>
+      <button class="buy-now" id="buy-now">Buy Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const hairAccessories = [
+    {id:1,image:"h1.jpeg",title:"Multicolor Hair Clips - Kundan Detailed",price:"₹35 each",sizes:["One Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 2 days"},
+    {id:2,image:"h2.jpeg",title:"Pink & Gold Fancy Clip: Floral Design",price:"₹95",sizes:["Free Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 3 days"},
+    {id:3,image:"h3.jpeg",title:"Purple Fancy Hair Clip: Floral Design with Pearls Hanging",price:"₹100",sizes:["One Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 2 days"},
+    {id:4,image:"h4.jpeg",title:"Normal Clips with Stone Detailed",price:"₹15 per set",sizes:["Set of 2"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 1 day"},
+    {id:5,image:"h5.jpeg",title:"Hair Bands - Lotus Glossy Kundan Detailed",price:"₹30 each",sizes:["Free Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 2 days"},
+    {id:6,image:"h6.jpeg",title:"Hair Pins Pack (Set of 5)",price:"₹50",sizes:["Set of 5"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 2 days"},
+    {id:7,image:"h7.jpeg",title:"Bridal Hair Clips - Heavy Stone Detailed",price:"₹45",sizes:["One Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 3 days"},
+    {id:8,image:"h8.jpeg",title:"Classic Butterfly Hair Clip",price:"₹100",sizes:["One Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 2 days"},
+    {id:9,image:"h9.jpeg",title:"Golden Stone Clips - With Glossy Kundan Detailed",price:"₹20 each",sizes:["One Size"],customization:"🎨 Customization Available – Choose Your Color!",shipping:"Ships in 1 day"}
+  ];
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const urlParams = new URLSearchParams(window.location.search);
+  const productId = parseInt(urlParams.get("id"));
+  const product = hairAccessories.find(p=>p.id===productId);
+
+  function loadProduct() {
+    const container = document.getElementById("product-container");
+    if(!product){container.innerHTML='<h2>Product not found!</h2>'; return;}
+    container.innerHTML = `
+      <div class="product-image"><img src="${product.image}" alt="${product.title}"></div>
+      <div class="product-details">
+        <h1 class="product-title">${product.title}</h1>
+        <div class="product-price">${product.price}</div>
+        <div class="customization">${product.customization}</div>
+        <div class="section-title">Available Sizes:</div>
+        <div class="size-options">
+          ${product.sizes.map(size=>`<div class="size-option">${size}</div>`).join('')}
+        </div>
+        <button class="add-to-cart" id="add-to-cart">Add to Cart</button>
+        <div class="shipping-info">🚚 ${product.shipping}</div>
+        <div class="extras"><div class="extra-item">✅ Easy Returns &nbsp; | &nbsp; ♻️ Exchange Available &nbsp; | &nbsp; 💰 Money-Back Guarantee</div></div>
+      </div>
+    `;
+
+    document.querySelectorAll('.size-option').forEach(el=>{
+      el.addEventListener('click',()=>{document.querySelectorAll('.size-option').forEach(e=>e.classList.remove('selected')); el.classList.add('selected');});
+    });
+
+    document.getElementById("add-to-cart").addEventListener("click", ()=>{
+      cart.push(product);
+      localStorage.setItem("cart",JSON.stringify(cart));
+      updateCartCount();
+      alert("Product added to cart!");
+    });
+  }
+
+  function updateCartCount(){document.getElementById("cart-count").textContent = cart.length;}
+
+  function updateCartModal(){
+    const cartItems = document.getElementById("cart-items");
+    const cartTotalPrice = document.getElementById("cart-total-price");
+    if(cart.length===0){cartItems.innerHTML='<div class="empty-cart">Your cart is empty</div>';cartTotalPrice.textContent='₹0';return;}
+    let total=0;cartItems.innerHTML='';
+    cart.forEach((item,index)=>{
+      const price=parseInt(item.price.replace(/[^0-9]/g,''));total+=price;
+      const cartItem=document.createElement('div');cartItem.className='cart-item';
+      cartItem.innerHTML=`<img src="${item.image}" alt="${item.title}">
+        <div class="cart-item-details">
+          <div class="cart-item-title">${item.title}</div>
+          <div class="cart-item-price">${item.price}</div>
+          <button class="cart-item-remove" data-index="${index}">Remove</button>
+        </div>`;
+      cartItems.appendChild(cartItem);
+    });
+    cartTotalPrice.textContent=`₹${total}`;
+    document.querySelectorAll('.cart-item-remove').forEach(button=>{
+      button.addEventListener('click',function(){
+        const index=parseInt(this.getAttribute('data-index'));
+        cart.splice(index,1);
+        localStorage.setItem("cart",JSON.stringify(cart));
+        updateCartCount();updateCartModal();
+      });
+    });
+  }
+
+  document.getElementById('cart-icon').addEventListener('click',()=>{document.getElementById('cart-modal').style.display='flex';updateCartModal();});
+  document.getElementById('close-cart').addEventListener('click',()=>{document.getElementById('cart-modal').style.display='none';});
+  document.getElementById('continue-shopping').addEventListener('click',()=>{document.getElementById('cart-modal').style.display='none';});
+  document.getElementById('buy-now').addEventListener('click',()=>{
+    if(cart.length>0){alert('Thank you for your purchase!');cart=[];localStorage.setItem("cart",JSON.stringify(cart));updateCartCount();updateCartModal();document.getElementById('cart-modal').style.display='none';}
+    else{alert('Your cart is empty!');}
+  });
+  window.addEventListener('click',function(e){if(e.target===document.getElementById('cart-modal')){document.getElementById('cart-modal').style.display='none';}});
+
+  document.addEventListener("DOMContentLoaded",()=>{loadProduct();updateCartCount();});
+</script>
+</body>
+</html>

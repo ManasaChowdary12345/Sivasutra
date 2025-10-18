@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chain Details | Sivasutra Creations</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{background:linear-gradient(135deg,#fff0f6,#ffe6f2);padding:20px;color:#333;}
+
+    .back-btn{display:inline-flex;align-items:center;margin-bottom:20px;color:#d63384;text-decoration:none;font-weight:500;transition:0.3s;}
+    .back-btn:hover{transform:translateX(-5px);}
+    .back-btn svg{margin-right:8px;}
+
+    .product-container{display:flex;flex-wrap:wrap;gap:40px;max-width:1200px;margin:0 auto;background:#fff;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1);padding:30px;overflow:hidden;}
+    .product-image, .product-details{flex:1;min-width:300px;}
+    .product-image img{width:100%;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);object-fit:contain;}
+
+    .product-title{color:#d63384;font-size:24px;margin-bottom:10px;font-family:'Lucida Console', serif;}
+    .product-price{font-size:28px;font-weight:700;color:#d63384;margin:10px 0;font-family:merriweather,georgia;}
+    .availability{color:green;font-weight:600;display:flex;align-items:center;font-size:16px;margin-bottom:10px;}
+    .availability::before{content:'•';margin-right:6px;}
+    .customization{font-size:15px;color:#444;margin-bottom:15px;background:#fff8fb;padding:10px 15px;border-left:4px solid #d63384;border-radius:5px;}
+    .returns{font-size:15px;color:#444;margin-bottom:20px;background:#fff8fb;padding:10px 15px;border-left:4px solid #d63384;border-radius:5px;}
+
+    .section-title{font-size:20px;font-weight:600;margin-bottom:10px;color:#333;font-family:cursive;}
+    .size-options{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+    .size-option{padding:8px 15px;border:1px solid #ddd;border-radius:6px;cursor:pointer;transition:0.3s;}
+    .size-option:hover,.size-option.selected{background-color:#d63384;color:white;border-color:#d63384;}
+
+    .add-to-cart{background:#d63384;color:white;border:none;padding:12px 30px;font-size:16px;font-weight:600;border-radius:5px;cursor:pointer;width:100%;margin-top:10px;transition:0.3s;font-family:Garamond,serif;}
+    .add-to-cart:hover{background:#c22574;transform:translateY(-2px);}
+
+    .shipping{margin-top:20px;font-weight:600;font-size:16px;color:#333;background:#fff5fa;padding:12px 15px;border-left:4px solid #d63384;border-radius:6px);}
+
+    /* Success message style */
+    .success-message {
+      display: none;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: green;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+<a href="chains.html" class="back-btn">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+    <path d="M10 4L6 8L10 12" stroke="#d63384" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Back to Collection
+</a>
+
+<div class="product-container" id="product"></div>
+
+<div class="success-message" id="success-message"></div>
+
+<script>
+const products = [
+  {id:1, image:"c1.jpeg", title:"Stones & Pearls Invisible Chain - Premium Quality", price:"₹150", priceWithEarrings:"₹200", sizes:["16 inch","18 inch","20 inch"], shipping:"In stock — ships within 2 days", custom:"This chain can be customized with your preferred pendant.", returns:"Easy returns within 7 days. Exchange available for similar products."},
+  {id:2, image:"c2.jpeg", title:"Simple Design Kundan Detailed Invisible Chain", price:"₹120", priceWithEarrings:"₹150", sizes:["16 inch","18 inch"], shipping:"Available — ships in 3 days", custom:"Add your initials or small charms.", returns:"Return within 7 days. Exchange allowed."},
+  {id:3, image:"c3.jpeg", title:"Floral Design Invisible Chain", price:"₹130", priceWithEarrings:"₹170", sizes:["18 inch","20 inch"], shipping:"Backordered, shipping soon", custom:"Personalized engraving available.", returns:"Return & exchange within 10 days."},
+  {id:4, image:"c10.jpeg", title:"Pink Glossy Kundan Peacock Design Chain", price:"₹150", priceWithEarrings:"₹200", sizes:["16 inch","18 inch","20 inch"], shipping:"Ships in 2–4 business days", custom:"Can be customized with small charms.", returns:"Return & exchange within 7 days."},
+  {id:5, image:"c4.jpeg", title:"Gold Plated Chain with Pendant", price:"₹150", sizes:["18 inch","20 inch","22 inch"], shipping:"Ready to ship", custom:"This chain can be customized.", returns:"Return & exchange within 7 days."},
+  {id:6, image:"c11.jpeg", title:"Pink Floral Pattern Invisible Chain", price:"₹250", priceWithEarrings:"₹300", sizes:["18 inch","20 inch","22 inch"], shipping:"Ready to ship", custom:"Perfect for gifting, can add small charms.", returns:"Return & exchange within 7 days."}
+];
+
+const params = new URLSearchParams(window.location.search);
+const id = parseInt(params.get('id'));
+const product = products.find(p => p.id === id);
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let selectedSize = null;
+
+function updateCartCount(){console.log(cart.length);}
+
+function addToCart(product, size){
+  if(product.sizes.length > 1 && !size){
+    alert('Please select a size before adding to cart.');
+    return;
+  }
+
+  const cartItem = {...product, size: size || (product.sizes.length === 1 ? product.sizes[0] : 'Not specified')};
+  cart.push(cartItem);
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  const msg = document.getElementById('success-message');
+  msg.textContent = "Product added  successfully!";
+  msg.style.display = 'block';
+  msg.style.opacity = '1';
+
+  setTimeout(() => {
+    msg.style.opacity = '0';
+    setTimeout(() => { msg.style.display = 'none'; }, 300);
+  }, 2000);
+}
+
+// Display product
+if(product){
+  const sizeOptions = product.sizes.map(s=>`<div class="size-option">${s}</div>`).join("");
+  document.getElementById("product").innerHTML=`
+    <div class="product-image"><img src="${product.image}" alt="${product.title}"></div>
+    <div class="product-details">
+      <h1 class="product-title">${product.title}</h1>
+      <div class="product-price">${product.price}</div>
+      <div class="availability">In Stock</div>
+      <div class="customization">💡 ${product.custom}</div>
+      <div class="section-title">Available Lengths</div>
+      <div class="size-options">${sizeOptions}</div>
+      <button class="add-to-cart" id="add-to-cart-btn">Add to Cart</button>
+      <div class="shipping">🚚 ${product.shipping}</div>
+      <div class="returns">🔄 ${product.returns}</div>
+    </div>`;
+
+  document.querySelectorAll('.size-option').forEach(opt=>{
+    opt.addEventListener('click', function(){
+      document.querySelectorAll('.size-option').forEach(o=>o.classList.remove('selected'));
+      this.classList.add('selected');
+      selectedSize = this.textContent;
+    });
+  });
+
+  document.getElementById('add-to-cart-btn').addEventListener('click', ()=>addToCart(product, selectedSize));
+}else{
+  document.getElementById("product").innerHTML="<p style='color:#d63384;font-size:18px;'>Product not found.</p>";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<html>
+    <body>
+      name:  <input type="text"/><br/><br/>
+      mobile:<input type="number"/><br/><br/>
+      OTP:<input type="number" id="user_otp"/><br/><br/>
+      <button onclick="genotp()" >Get otp</button>
+      <button onclick="verify_otp()">verify otp</button>
+      <p id="message"></p>
+      <script>
+        var genratedotp;
+        function genotp(){
+         genratedotp=Math.floor(Math.random()*9000)+1000;
+        alert("otp is:"+genratedotp);
+        }
+        document.getElementById("user_otp").value="";
+        document.getElementById("message").innerText="";
+        function verify_otp(){
+            var userotp= document.getElementById("user_otp").value;
+            if(userotp==genratedotp){
+                document.getElementById("message").innerText="successfully register";
+                  document.getElementById("message").style.color="green";
+            }
+            else{
+                 document.getElementById("message").innerText="sorry,try again!";
+                  document.getElementById("message").style.color="red";
+            }
+        }
+      </script>
+    </body>
+</html>
